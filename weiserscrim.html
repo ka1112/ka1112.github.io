@@ -1,105 +1,172 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Weiser Osaka | WeiserScrim</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261003-mobile-heading">
-  <link rel="icon" type="image/png" href="favicon.png">
-</head>
-<body>
-  <div class="page-transition is-preparing" data-page-transition aria-hidden="true"><div class="page-transition-mark"><span>Weiser Osaka</span></div></div>
-
-  <header class="site-header" data-header>
-    <a class="brand" href="index.html" aria-label="Weiser Osaka home">
-      <img class="brand-mark" src="assets/weiser-icon.jpg" alt="">
-      <span class="brand-name">Weiser Osaka</span>
-    </a>
-    <button class="menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" data-menu-toggle><span></span><span></span></button>
-    <nav class="main-nav" data-nav aria-label="メインナビゲーション">
-      <a href="index.html">TOP</a>
-      <a href="about.html">ABOUT</a>
-      <a href="news.html">NEWS</a>
-      <a href="teams.html">TEAMS</a>
-      <a href="weiserscrim.html" aria-current="page">WeiserScrim</a>
-      <a href="sponsor.html">SPONSOR</a>
-      <a href="contact.html">CONTACT</a>
-    </nav>
-    <div class="social-links" aria-label="SNSリンク">
-      <a href="https://x.com/weiser_osaka" target="_blank" rel="noreferrer" aria-label="X"><span class="icon-x">X</span></a>
-      <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.1a3 3 0 0 0-2.1-2.1C17.6 4.5 12 4.5 12 4.5s-5.6 0-7.5.5a3 3 0 0 0-2.1 2.1A31 31 0 0 0 2 12a31 31 0 0 0 .4 4.9 3 3 0 0 0 2.1 2.1c1.9.5 7.5.5 7.5.5s5.6 0 7.5-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 22 12a31 31 0 0 0-.4-4.9ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg>
-      </a>
-    </div>
-  </header>
-
-  <main class="page-main">
-    <section class="scrim section-pad section-reveal" aria-labelledby="scrim-title">
-      <div class="scrim-bg" aria-hidden="true">SCRIM</div>
-      <div class="scrim-inner">
-        <div class="section-label">WEISER SCRIM</div>
-        <h1 id="scrim-title">Weiser Scrim開催！！</h1>
-        <p class="scrim-lead">WeiserScrimは皆さんの良い練習環境となることを目指し、定期的に開催されます。</p>
-        <div class="scrim-statement">
-          <p>プレイヤー同士が本気で戦い、実戦に近い緊張感の中で成長できる場所を目指します。</p>
-          <p>今後、開催形式や参加しやすさ、運営体制をさらに進化させ、より価値のある練習環境へアップデートしていきます。</p>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="WeiserScrimの概要と参加方法です。">
+    <title>
+      WeiserScrim | Weiser Osaka
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261108-4">
+    <link rel="icon" type="image/png" href="favicon.png">
+  </head>
+  <body>
+    <header class="site-header" data-header>
+      <div class="header-inner">
+        <a class="brand" href="index.html">
+          <img class="brand-mark" src="assets/weiser-icon.jpg" alt="">
+          <span class="brand-name">
+            Weiser Osaka
+          </span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="global-navigation" data-menu-toggle>
+          <span>
+          </span>
+          <span>
+          </span>
+        </button>
+        <nav class="main-nav" id="global-navigation" aria-label="メインナビゲーション" data-nav>
+          <a href="index.html">
+            TOP
+          </a>
+          <a href="about.html">
+            ABOUT
+          </a>
+          <a href="news.html">
+            NEWS
+          </a>
+          <a href="teams.html">
+            TEAMS
+          </a>
+          <a href="weiserscrim.html" aria-current="page">
+            WeiserScrim
+          </a>
+          <a href="sponsor.html">
+            SPONSOR
+          </a>
+          <a href="contact.html">
+            CONTACT
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="page-hero page-hero-dark">
+        <div class="container page-hero-inner">
+          <div>
+            <p class="section-kicker">
+              WEISER SCRIM
+            </p>
+            <h1 class="page-title">
+              WeiserScrim
+            </h1>
+          </div>
+          <p>
+            実戦に近い緊張感の中で、競技力を高めるための練習環境です。
+          </p>
         </div>
-        <div class="scrim-info">
-          <div>
-            <span>NOTICE</span>
-            <p>詳細は開催前に公式Xに記載されます。</p>
+      </section>
+      <section class="section" data-reveal>
+        <div class="container event-grid">
+          <div class="event-copy">
+            <h2>
+              イベント概要
+            </h2>
+            <p>
+              WeiserScrimは、プレイヤー同士が本気で戦い、実戦に近い環境で成長できる場所を目指して定期的に開催しています。
+            </p>
+            <p>
+              開催形式や参加しやすさ、運営体制を継続して見直し、より価値のある練習環境へ更新していきます。
+            </p>
           </div>
-          <div>
-            <span>CONDITION 01</span>
-            <p>WeiserOsaka Xをフォロー</p>
-          </div>
-          <div>
-            <span>CONDITION 02</span>
-            <p>スクリムディスコード<br>サーバーに参加</p>
+          <div class="event-detail">
+            <h2>
+              参加方法
+            </h2>
+            <ol>
+              <li>
+                <span>
+                  1
+                </span>
+                <p>
+                  Weiser Osaka公式Xをフォローする
+                </p>
+              </li>
+              <li>
+                <span>
+                  2
+                </span>
+                <p>
+                  スクリムDiscordサーバーに参加する
+                </p>
+              </li>
+              <li>
+                <span>
+                  3
+                </span>
+                <p>
+                  開催前に公式Xへ掲載される案内を確認する
+                </p>
+              </li>
+            </ol>
+            <a class="button" href="https://x.com/weiser_osaka" target="_blank" rel="noreferrer">
+              公式Xを確認する
+            </a>
           </div>
         </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-main">
+          <div>
+            <a class="brand" href="index.html">
+              <img class="brand-mark" src="assets/weiser-icon.jpg" alt="">
+              <span class="brand-name">
+                Weiser Osaka
+              </span>
+            </a>
+            <div class="footer-socials">
+              <a href="https://x.com/weiser_osaka" target="_blank" rel="noreferrer">
+                X
+              </a>
+            </div>
+          </div>
+          <nav class="footer-nav" aria-label="フッターナビゲーション">
+            <a href="about.html">
+              ABOUT
+            </a>
+            <a href="news.html">
+              NEWS
+            </a>
+            <a href="teams.html">
+              TEAMS
+            </a>
+            <a href="weiserscrim.html">
+              WeiserScrim
+            </a>
+            <a href="sponsor.html">
+              SPONSOR
+            </a>
+            <a href="contact.html">
+              CONTACT
+            </a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>
+            大阪を拠点に活動するeスポーツチーム
+          </span>
+          <span>
+            &copy; 2026 Weiser Osaka. All Rights Reserved.
+          </span>
+        </div>
       </div>
-    </section>
-  </main>
-
-  <section class="marquee footer-marquee" aria-label="フッター前スポンサー">
-    <div class="marquee-track">
-      <div class="marquee-group">
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-      </div>
-      <div class="marquee-group" aria-hidden="true">
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-        <span>ComingSoon</span>
-      </div>
-    </div>
-  </section>
-
-  <footer class="site-footer">
-    <a class="brand" href="index.html"><img class="brand-mark" src="assets/weiser-icon.jpg" alt=""><span class="brand-name">Weiser Osaka</span></a>
-    <nav aria-label="フッターナビゲーション"><a href="about.html">ABOUT</a><a href="news.html">NEWS</a><a href="teams.html">TEAMS</a><a href="weiserscrim.html">WeiserScrim</a><a href="sponsor.html">SPONSOR</a><a href="contact.html">CONTACT</a></nav>
-    <p>&copy; 2026 Weiser Osaka. All Rights Reserved.</p>
-  </footer>
-
-  <script src="script.js?v=20261003-loader"></script>
-</body>
+    </footer>
+    <script src="script.js?v=20261108-2">
+    </script>
+  </body>
 </html>
