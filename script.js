@@ -1,260 +1,312 @@
-const players = {
+const playerData = {
   p1ng: {
     name: "joker",
     role: "FORTNITE DIVISION",
     image: "assets/p1ng.jpg",
-    socials: { x: "https://x.com/ag1yei3ahp" },
     achievements: [
-      "PR(Asia) 157位 (2026年10月3日更新)",
-      "FNCSメジャー2 グランドファイナル 39位"
+      "PR Asia 157位（2026年10月3日更新）",
+      "FNCS Major 2 Grand Final 39位"
+    ],
+    socials: [
+      { label: "X", url: "https://x.com/ag1yei3ahp" }
     ]
   },
   guppa: {
     name: "guppafv",
     role: "FORTNITE DIVISION",
     image: "assets/guppa_new.jpg",
-    socials: {
-      x: "https://x.com/BackFxxks",
-      youtube: "https://www.youtube.com/@guppafv"
-    },
     achievements: [
-      "PR(Asia) 235位 (2026年10月3日更新)",
+      "PR Asia 235位（2026年10月3日更新）",
       "ソロ ビクトリーカップ 決勝 6位"
+    ],
+    socials: [
+      { label: "X", url: "https://x.com/BackFxxks" },
+      { label: "YouTube", url: "https://www.youtube.com/@guppafv" }
     ]
   },
   makaron: {
     name: "マカロン",
     role: "FORTNITE DIVISION",
     image: "assets/makaron.jpg",
-    socials: { x: "https://x.com/makaroonv" },
     achievements: [
-      "PR(Asia) 563位 (2026年10月3日更新)",
+      "PR Asia 563位（2026年10月3日更新）",
       "FNCS Div2 21位"
+    ],
+    socials: [
+      { label: "X", url: "https://x.com/makaroonv" }
     ]
   }
 };
 
-const menuToggle = document.querySelector("[data-menu-toggle]");
-const navigation = document.querySelector("[data-nav]");
+const focusableSelector = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
-function closeMenu() {
-  if (!menuToggle || !navigation) return;
-  navigation.classList.remove("is-open");
-  menuToggle.classList.remove("is-open");
-  menuToggle.setAttribute("aria-expanded", "false");
-  document.body.classList.remove("menu-open");
-}
-
-if (menuToggle && navigation) {
-  menuToggle.addEventListener("click", () => {
-    const open = !navigation.classList.contains("is-open");
-    navigation.classList.toggle("is-open", open);
-    menuToggle.classList.toggle("is-open", open);
-    menuToggle.setAttribute("aria-expanded", String(open));
-    document.body.classList.toggle("menu-open", open);
-    if (open) navigation.querySelector("a")?.focus();
-  });
-
-  navigation.addEventListener("click", (event) => {
-    if (event.target.closest("a")) closeMenu();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && navigation.classList.contains("is-open")) {
-      closeMenu();
-      menuToggle.focus();
+const setPageInteraction = (disabled, excludedElement) => {
+  document.querySelectorAll("body > header, body > main, body > footer").forEach((element) => {
+    if (element === excludedElement) {
+      return;
     }
-  });
-}
-
-const header = document.querySelector("[data-header]");
-
-if (header) {
-  const updateHeader = () => header.classList.toggle("is-scrolled", window.scrollY > 16);
-  updateHeader();
-  window.addEventListener("scroll", updateHeader, { passive: true });
-}
-
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const modal = document.querySelector("[data-modal]");
-const modalName = document.querySelector("#modal-name");
-const modalRole = document.querySelector("[data-modal-role]");
-const modalPhoto = document.querySelector("[data-modal-photo]");
-const modalAchievements = document.querySelector("[data-modal-achievements]");
-const modalSocials = document.querySelector("[data-modal-socials]");
-const modalClose = document.querySelector("[data-modal-close]");
-let lastFocusedElement = null;
-
-function createSocialLink(url, label, text) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.target = "_blank";
-  link.rel = "noreferrer";
-  link.setAttribute("aria-label", label);
-  link.textContent = text;
-  return link;
-}
-
-function openPlayerModal(playerKey, trigger) {
-  const player = players[playerKey];
-  if (!player || !modal || !modalName || !modalRole || !modalPhoto || !modalAchievements || !modalSocials) return;
-  lastFocusedElement = trigger;
-  modalName.textContent = player.name;
-  modalRole.textContent = player.role;
-  modalPhoto.replaceChildren();
-  const image = document.createElement("img");
-  image.src = player.image;
-  image.alt = `${player.name} 選手`;
-  modalPhoto.appendChild(image);
-  modalAchievements.replaceChildren();
-  player.achievements.forEach((achievement) => {
-    const item = document.createElement("li");
-    item.textContent = achievement;
-    modalAchievements.appendChild(item);
-  });
-  modalSocials.replaceChildren();
-  if (player.socials.x) {
-    modalSocials.appendChild(createSocialLink(player.socials.x, `${player.name}のXを開く`, "X"));
-  }
-  if (player.socials.youtube) {
-    modalSocials.appendChild(createSocialLink(player.socials.youtube, `${player.name}のYouTubeを開く`, "YouTube"));
-  }
-  modal.hidden = false;
-  modal.setAttribute("aria-hidden", "false");
-  window.requestAnimationFrame(() => modal.classList.add("is-open"));
-  document.body.classList.add("modal-open");
-  modalClose?.focus();
-}
-
-function closePlayerModal() {
-  if (!modal || modal.hidden) return;
-  modal.classList.remove("is-open");
-  modal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("modal-open");
-  window.setTimeout(() => {
-    modal.hidden = true;
-    lastFocusedElement?.focus();
-  }, 180);
-}
-
-document.querySelectorAll("[data-player]").forEach((button) => {
-  button.addEventListener("click", () => openPlayerModal(button.dataset.player, button));
-});
-
-modalClose?.addEventListener("click", closePlayerModal);
-modal?.addEventListener("click", (event) => {
-  if (event.target === modal) closePlayerModal();
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && modal?.classList.contains("is-open")) closePlayerModal();
-});
-
-const revealTargets = document.querySelectorAll("[data-reveal]");
-
-if ("IntersectionObserver" in window && !reduceMotion) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.08 });
-  revealTargets.forEach((target) => observer.observe(target));
-} else {
-  revealTargets.forEach((target) => target.classList.add("is-visible"));
-}
-
-const contactForm = document.querySelector("[data-contact-form]");
-
-if (contactForm) {
-  contactForm.addEventListener("submit", () => {
-    const submit = contactForm.querySelector("button[type='submit']");
-    const status = contactForm.querySelector("[data-form-status]");
-    if (submit) {
-      submit.disabled = true;
-      submit.textContent = "送信中…";
-    }
-    if (status) status.textContent = "送信しています。画面が切り替わるまでお待ちください。";
-  });
-}
-
-const hero = document.querySelector(".home-hero");
-
-if (hero && !reduceMotion && window.WebGLRenderingContext) {
-  const canvas = document.createElement("canvas");
-  canvas.className = "hero-webgl";
-  canvas.setAttribute("aria-hidden", "true");
-  hero.appendChild(canvas);
-  const gl = canvas.getContext("webgl", {
-    alpha: true,
-    antialias: false,
-    depth: false,
-    powerPreference: "low-power"
-  });
-
-  if (gl) {
-    const vertexSource = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-    const fragmentSource = "precision mediump float;uniform vec2 r;uniform float t;void main(){vec2 u=gl_FragCoord.xy/r;float a=.5+.5*sin(u.x*8.+u.y*5.+t*.35);float b=smoothstep(.08,0.,abs(u.y-(.25+.45*u.x+.05*sin(t*.25))));gl_FragColor=vec4(1.,.68,.08,(a*.025+b*.16));}";
-
-    function makeShader(type, source) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
-    }
-
-    const vertex = makeShader(gl.VERTEX_SHADER, vertexSource);
-    const fragment = makeShader(gl.FRAGMENT_SHADER, fragmentSource);
-
-    if (vertex && fragment) {
-      const program = gl.createProgram();
-      gl.attachShader(program, vertex);
-      gl.attachShader(program, fragment);
-      gl.linkProgram(program);
-      const buffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-      const position = gl.getAttribLocation(program, "p");
-      const resolution = gl.getUniformLocation(program, "r");
-      const time = gl.getUniformLocation(program, "t");
-      let animationFrame = 0;
-      let previousFrame = 0;
-
-      function render(now) {
-        animationFrame = window.requestAnimationFrame(render);
-        if (now - previousFrame < 40) return;
-        previousFrame = now;
-        const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
-        const width = Math.max(1, Math.floor(hero.clientWidth * ratio));
-        const height = Math.max(1, Math.floor(hero.clientHeight * ratio));
-        if (canvas.width !== width || canvas.height !== height) {
-          canvas.width = width;
-          canvas.height = height;
-          gl.viewport(0, 0, width, height);
-        }
-        gl.useProgram(program);
-        gl.enableVertexAttribArray(position);
-        gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-        gl.uniform2f(resolution, width, height);
-        gl.uniform1f(time, now * 0.001);
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
-      }
-
-      animationFrame = window.requestAnimationFrame(render);
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          window.cancelAnimationFrame(animationFrame);
-        } else {
-          previousFrame = 0;
-          animationFrame = window.requestAnimationFrame(render);
-        }
-      });
+    if (disabled) {
+      element.setAttribute("inert", "");
     } else {
-      canvas.remove();
+      element.removeAttribute("inert");
     }
-  } else {
-    canvas.remove();
+  });
+};
+
+const createFocusTrap = (container, close) => (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    close();
+    return;
   }
-}
+  if (event.key !== "Tab") {
+    return;
+  }
+  const focusableElements = [...container.querySelectorAll(focusableSelector)].filter((element) => !element.hidden);
+  if (!focusableElements.length) {
+    event.preventDefault();
+    return;
+  }
+  const first = focusableElements[0];
+  const last = focusableElements[focusableElements.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+};
+
+const initializeMenu = () => {
+  const toggle = document.querySelector("[data-menu-toggle]");
+  const navigation = document.querySelector("[data-nav]");
+  if (!toggle || !navigation) {
+    return;
+  }
+
+  let trapHandler;
+
+  const closeMenu = (restoreFocus = true) => {
+    toggle.classList.remove("is-open");
+    navigation.classList.remove("is-open");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "メニューを開く");
+    document.body.classList.remove("menu-open");
+    setPageInteraction(false, navigation);
+    if (trapHandler) {
+      navigation.removeEventListener("keydown", trapHandler);
+    }
+    if (restoreFocus) {
+      toggle.focus();
+    }
+  };
+
+  const openMenu = () => {
+    toggle.classList.add("is-open");
+    navigation.classList.add("is-open");
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-label", "メニューを閉じる");
+    document.body.classList.add("menu-open");
+    document.querySelectorAll("body > main, body > footer").forEach((element) => element.setAttribute("inert", ""));
+    trapHandler = createFocusTrap(navigation, closeMenu);
+    navigation.addEventListener("keydown", trapHandler);
+    navigation.querySelector("a")?.focus();
+  };
+
+  toggle.addEventListener("click", () => {
+    if (toggle.getAttribute("aria-expanded") === "true") {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  });
+
+  navigation.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => closeMenu(false)));
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 860 && toggle.getAttribute("aria-expanded") === "true") {
+      closeMenu(false);
+    }
+  });
+};
+
+const initializePlayerModal = () => {
+  const modal = document.querySelector("[data-modal]");
+  if (!modal) {
+    return;
+  }
+
+  const panel = modal.querySelector(".modal-panel");
+  const closeButton = modal.querySelector("[data-modal-close]");
+  const nameElement = modal.querySelector("#modal-name");
+  const roleElement = modal.querySelector("[data-modal-role]");
+  const photoElement = modal.querySelector("[data-modal-photo]");
+  const achievementsElement = modal.querySelector("[data-modal-achievements]");
+  const socialsElement = modal.querySelector("[data-modal-socials]");
+  let triggerElement;
+  let trapHandler;
+
+  const closeModal = () => {
+    modal.setAttribute("aria-hidden", "true");
+    modal.hidden = true;
+    document.body.classList.remove("modal-open");
+    setPageInteraction(false, modal);
+    if (trapHandler) {
+      panel.removeEventListener("keydown", trapHandler);
+    }
+    triggerElement?.focus();
+  };
+
+  const openModal = (playerKey, trigger) => {
+    const player = playerData[playerKey];
+    if (!player) {
+      return;
+    }
+    triggerElement = trigger;
+    nameElement.textContent = player.name;
+    roleElement.textContent = player.role;
+    photoElement.replaceChildren();
+    const image = document.createElement("img");
+    image.src = player.image;
+    image.alt = `${player.name}選手`;
+    image.width = 500;
+    image.height = 500;
+    photoElement.append(image);
+    achievementsElement.replaceChildren(...player.achievements.map((achievement) => {
+      const item = document.createElement("li");
+      item.textContent = achievement;
+      return item;
+    }));
+    socialsElement.replaceChildren(...player.socials.map((social) => {
+      const link = document.createElement("a");
+      link.className = "text-link";
+      link.href = social.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = social.label;
+      return link;
+    }));
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    setPageInteraction(true, modal);
+    trapHandler = createFocusTrap(panel, closeModal);
+    panel.addEventListener("keydown", trapHandler);
+    closeButton.focus();
+  };
+
+  document.querySelectorAll("[data-player]").forEach((button) => {
+    button.addEventListener("click", () => openModal(button.dataset.player, button));
+  });
+  closeButton.addEventListener("click", closeModal);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) {
+      closeModal();
+    }
+  });
+};
+
+const initializeContactForm = () => {
+  const form = document.querySelector("[data-contact-form]");
+  if (!form) {
+    return;
+  }
+
+  const status = form.querySelector("[data-form-status]");
+  const submitButton = form.querySelector("button[type='submit']");
+  const typeField = form.querySelector("[data-contact-type]");
+  const requestedType = new URLSearchParams(window.location.search).get("type");
+  if (requestedType === "sponsor") {
+    typeField.value = "スポンサー・企業連携";
+  }
+
+  const showError = (field, message) => {
+    field.setAttribute("aria-invalid", "true");
+    const error = form.querySelector(`[data-error-for='${field.id}']`);
+    if (error) {
+      error.textContent = message;
+    }
+  };
+
+  const clearError = (field) => {
+    field.removeAttribute("aria-invalid");
+    const error = form.querySelector(`[data-error-for='${field.id}']`);
+    if (error) {
+      error.textContent = "";
+    }
+  };
+
+  const validateField = (field) => {
+    clearError(field);
+    if (field.required && field.type === "checkbox" && !field.checked) {
+      showError(field, "同意が必要です。");
+      return false;
+    }
+    if (field.required && !field.value.trim()) {
+      showError(field, "この項目を入力してください。");
+      return false;
+    }
+    if (field.type === "email" && field.value && !field.validity.valid) {
+      showError(field, "正しいメールアドレスを入力してください。");
+      return false;
+    }
+    return true;
+  };
+
+  const fields = [...form.querySelectorAll("input:not([type='hidden']), select, textarea")];
+  fields.forEach((field) => {
+    field.addEventListener("blur", () => validateField(field));
+    field.addEventListener("input", () => {
+      if (field.getAttribute("aria-invalid") === "true") {
+        validateField(field);
+      }
+    });
+    field.addEventListener("change", () => {
+      if (field.getAttribute("aria-invalid") === "true") {
+        validateField(field);
+      }
+    });
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    status.textContent = "";
+    status.className = "form-status";
+    const invalidFields = fields.filter((field) => !validateField(field));
+    if (invalidFields.length) {
+      invalidFields[0].focus();
+      status.textContent = "入力内容をご確認ください。";
+      status.classList.add("is-error");
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "送信中…";
+    status.textContent = "送信しています。";
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) {
+        throw new Error("送信に失敗しました");
+      }
+      form.reset();
+      status.textContent = "お問い合わせを送信しました。";
+      status.className = "form-status is-success";
+    } catch (error) {
+      status.textContent = "送信できませんでした。時間をおいて、もう一度お試しください。";
+      status.className = "form-status is-error";
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "送信する";
+    }
+  });
+};
+
+initializeMenu();
+initializePlayerModal();
+initializeContactForm();
