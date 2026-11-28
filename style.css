@@ -24,13 +24,33 @@ html {
 }
 
 body {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
+  flex-direction: column;
   background: var(--color-white);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+p,
+li,
+th,
+td,
+label,
+.page-title,
+.section-title {
+  line-break: strict;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
 }
 
 body.menu-open,
@@ -692,13 +712,19 @@ select {
   padding-bottom: 32px;
 }
 
+.footer-main > div:first-child {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+
 .site-footer .brand-name {
   color: var(--color-white);
 }
 
 .footer-social {
   display: inline-flex;
-  margin-top: 18px;
+  margin-top: 12px;
   color: #cccccc;
   font-size: 13px;
 }
