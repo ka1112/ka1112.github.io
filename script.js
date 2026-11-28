@@ -307,6 +307,372 @@ const initializeContactForm = () => {
   });
 };
 
+const formatNewsDate = (dateValue) => {
+  const [year, month, day] = dateValue.split("-");
+  return `${Number(year)}年${Number(month)}月${Number(day)}日`;
+};
+
+const loadNews = async () => {
+  const response = await fetch("data/news.json", { cache: "no-cache" });
+  if (!response.ok) {
+    throw new Error("お知らせを取得できませんでした");
+  }
+  const news = await response.json();
+  return news
+    .filter((article) => article.published === true)
+    .sort((first, second) => second.date.localeCompare(first.date));
+};
+
+const createNewsCard = (article) => {
+  const link = document.createElement("a");
+  link.className = "news-card";
+  link.href = `article.html?id=${encodeURIComponent(article.id)}`;
+  link.setAttribute("aria-label", `${article.title}の記事を読む`);
+
+  const imageWrapper = document.createElement("span");
+  imageWrapper.className = "news-card-image";
+  const image = document.createElement("img");
+  image.src = getSafeUrl(article.thumbnail)?.href || "assets/weiser-logo.png";
+  image.alt = "";
+  image.width = 1720;
+  image.height = 1080;
+  image.loading = "lazy";
+  imageWrapper.append(image);
+
+  const body = document.createElement("span");
+  body.className = "news-card-body";
+  const meta = document.createElement("span");
+  meta.className = "news-card-meta";
+  const time = document.createElement("time");
+  time.dateTime = article.date;
+  time.textContent = formatNewsDate(article.date);
+  const category = document.createElement("span");
+  category.className = "news-category";
+  category.textContent = article.category;
+  meta.append(time, category);
+  const title = document.createElement("span");
+  title.className = "news-card-title";
+  title.textContent = article.title;
+  body.append(meta, title);
+  link.append(imageWrapper, body);
+  return link;
+};
+
+const initializeNewsLists = async () => {
+  const lists = [...document.querySelectorAll("[data-news-list]")];
+  if (!lists.length) {
+    return;
+  }
+
+  let articles;
+  try {
+    articles = await loadNews();
+  } catch (error) {
+    lists.forEach((list) => {
+      list.replaceChildren();
+      const message = document.createElement("p");
+      message.className = "news-empty";
+      message.textContent = "お知らせを読み込めませんでした。時間をおいて再度お試しください。";
+      list.append(message);
+    });
+    return;
+  }
+
+  const renderList = (list, category = "すべて") => {
+    const filtered = category === "すべて"
+      ? articles
+      : articles.filter((article) => article.category === category);
+    const limit = Number(list.dataset.newsLimit || 0);
+    const visible = limit > 0 ? filtered.slice(0, limit) : filtered;
+    list.replaceChildren();
+    if (!visible.length) {
+      const message = document.createElement("p");
+      message.className = "news-empty";
+      message.textContent = category === "すべて"
+        ? "現在掲載中のお知らせはありません。"
+        : "このカテゴリーのお知らせはありません。";
+      list.append(message);
+      return;
+    }
+    list.append(...visible.map(createNewsCard));
+  };
+
+  lists.forEach((list) => renderList(list));
+  const filters = document.querySelector("[data-news-filters]");
+  const fullList = lists.find((list) => !list.dataset.newsLimit);
+  if (filters && fullList) {
+    filters.querySelectorAll("[data-category]").forEach((button) => {
+      button.addEventListener("click", () => {
+        filters.querySelectorAll("[data-category]").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+        renderList(fullList, button.dataset.category);
+      });
+    });
+  }
+};
+
+const getSafeUrl = (value) => {
+  try {
+    const url = new URL(value.trim(), window.location.href);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
+    }
+    return url;
+  } catch (error) {
+    return null;
+  }
+};
+
+const appendMarkdownInline = (container, text) => {
+  const pattern = /(!?\[[^\]]*\]\([^)]+\)|\*\*[^*]+\*\*)/g;
+  let lastIndex = 0;
+  for (const match of text.matchAll(pattern)) {
+    if (match.index > lastIndex) {
+      container.append(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const token = match[0];
+    const imageMatch = token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    const boldMatch = token.match(/^\*\*([^*]+)\*\*$/);
+    if (imageMatch) {
+      const safeUrl = getSafeUrl(imageMatch[2]);
+      if (safeUrl) {
+        const image = document.createElement("img");
+        image.className = "markdown-image";
+        image.src = safeUrl.href;
+        image.alt = imageMatch[1];
+        image.loading = "lazy";
+        container.append(image);
+      } else {
+        container.append(document.createTextNode(token));
+      }
+    } else if (linkMatch) {
+      const safeUrl = getSafeUrl(linkMatch[2]);
+      if (safeUrl) {
+        const link = document.createElement("a");
+        link.className = "text-link";
+        link.href = safeUrl.href;
+        link.textContent = linkMatch[1];
+        if (safeUrl.origin !== window.location.origin) {
+          link.target = "_blank";
+          link.rel = "noreferrer";
+        }
+        container.append(link);
+      } else {
+        container.append(document.createTextNode(token));
+      }
+    } else if (boldMatch) {
+      const strong = document.createElement("strong");
+      strong.textContent = boldMatch[1];
+      container.append(strong);
+    }
+    lastIndex = match.index + token.length;
+  }
+  if (lastIndex < text.length) {
+    container.append(document.createTextNode(text.slice(lastIndex)));
+  }
+};
+
+const splitMarkdownTableRow = (line) => {
+  let value = line.trim();
+  if (value.startsWith("|")) {
+    value = value.slice(1);
+  }
+  if (value.endsWith("|")) {
+    value = value.slice(0, -1);
+  }
+  return value.split("|").map((cell) => cell.trim());
+};
+
+const isMarkdownTableSeparator = (line) => {
+  const cells = splitMarkdownTableRow(line);
+  return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+};
+
+const renderMarkdown = (markdown) => {
+  const fragment = document.createDocumentFragment();
+  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) {
+      index += 1;
+      continue;
+    }
+
+    const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+    if (headingMatch) {
+      const heading = document.createElement(`h${headingMatch[1].length}`);
+      appendMarkdownInline(heading, headingMatch[2]);
+      fragment.append(heading);
+      index += 1;
+      continue;
+    }
+
+    if (line.includes("|") && index + 1 < lines.length && isMarkdownTableSeparator(lines[index + 1])) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "article-table-wrap";
+      const table = document.createElement("table");
+      const head = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      splitMarkdownTableRow(line).forEach((value) => {
+        const cell = document.createElement("th");
+        appendMarkdownInline(cell, value);
+        headRow.append(cell);
+      });
+      head.append(headRow);
+      table.append(head);
+      const body = document.createElement("tbody");
+      index += 2;
+      while (index < lines.length && lines[index].includes("|") && lines[index].trim()) {
+        const row = document.createElement("tr");
+        splitMarkdownTableRow(lines[index]).forEach((value) => {
+          const cell = document.createElement("td");
+          appendMarkdownInline(cell, value);
+          row.append(cell);
+        });
+        body.append(row);
+        index += 1;
+      }
+      table.append(body);
+      wrapper.append(table);
+      fragment.append(wrapper);
+      continue;
+    }
+
+    const unorderedMatch = line.match(/^\s*[-*]\s+(.+)$/);
+    const orderedMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+    if (unorderedMatch || orderedMatch) {
+      const ordered = Boolean(orderedMatch);
+      const list = document.createElement(ordered ? "ol" : "ul");
+      const listPattern = ordered ? /^\s*\d+\.\s+(.+)$/ : /^\s*[-*]\s+(.+)$/;
+      while (index < lines.length) {
+        const itemMatch = lines[index].match(listPattern);
+        if (!itemMatch) {
+          break;
+        }
+        const item = document.createElement("li");
+        appendMarkdownInline(item, itemMatch[1]);
+        list.append(item);
+        index += 1;
+      }
+      fragment.append(list);
+      continue;
+    }
+
+    const paragraphLines = [line.trim()];
+    index += 1;
+    while (index < lines.length && lines[index].trim()) {
+      const next = lines[index];
+      const nextIsBlock = /^(#{1,6})\s+/.test(next)
+        || /^\s*[-*]\s+/.test(next)
+        || /^\s*\d+\.\s+/.test(next)
+        || (next.includes("|") && index + 1 < lines.length && isMarkdownTableSeparator(lines[index + 1]));
+      if (nextIsBlock) {
+        break;
+      }
+      paragraphLines.push(next.trim());
+      index += 1;
+    }
+    const paragraph = document.createElement("p");
+    appendMarkdownInline(paragraph, paragraphLines.join(" "));
+    fragment.append(paragraph);
+  }
+
+  return fragment;
+};
+
+const loadMarkdown = async (path) => {
+  const safeUrl = getSafeUrl(path);
+  if (!safeUrl || safeUrl.origin !== window.location.origin) {
+    throw new Error("本文ファイルのパスが不正です");
+  }
+  const response = await fetch(safeUrl.href, { cache: "no-cache" });
+  if (!response.ok) {
+    throw new Error("本文を取得できませんでした");
+  }
+  return response.text();
+};
+
+const createMarkdownExcerpt = (markdown) => markdown
+  .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  .replace(/[#*_>|-]/g, " ")
+  .replace(/\s+/g, " ")
+  .trim()
+  .slice(0, 160);
+
+const initializeNewsArticle = async () => {
+  const articleElement = document.querySelector("[data-news-article]");
+  if (!articleElement) {
+    return;
+  }
+  const container = articleElement.querySelector(".article-container");
+  const articleId = new URLSearchParams(window.location.search).get("id");
+  let articles = [];
+  try {
+    articles = await loadNews();
+  } catch (error) {
+    container.innerHTML = '<p class="news-empty">記事を読み込めませんでした。時間をおいて再度お試しください。</p><a class="text-link article-back" href="news.html">お知らせ一覧に戻る</a>';
+    return;
+  }
+  const article = articles.find((item) => item.id === articleId);
+  if (!article) {
+    document.title = "記事が見つかりません | Weiser Osaka";
+    container.innerHTML = '<h1 class="article-title">記事が見つかりません</h1><p>指定された記事は公開されていないか、削除された可能性があります。</p><a class="text-link article-back" href="news.html">お知らせ一覧に戻る</a>';
+    return;
+  }
+
+  let markdown;
+  try {
+    markdown = await loadMarkdown(article.bodyPath);
+  } catch (error) {
+    container.innerHTML = '<p class="news-empty">記事本文を読み込めませんでした。時間をおいて再度お試しください。</p><a class="text-link article-back" href="news.html">お知らせ一覧に戻る</a>';
+    return;
+  }
+
+  document.title = `${article.title} | Weiser Osaka`;
+  const description = createMarkdownExcerpt(markdown) || article.title;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+  document.querySelector('meta[property="og:title"]')?.setAttribute("content", article.title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+  document.querySelector('meta[property="og:image"]')?.setAttribute("content", new URL(article.thumbnail, window.location.href).href);
+  document.querySelector('meta[property="og:url"]')?.setAttribute("content", window.location.href);
+  document.querySelector('link[rel="canonical"]')?.setAttribute("href", window.location.href);
+
+  container.replaceChildren();
+  const meta = document.createElement("div");
+  meta.className = "article-meta";
+  const time = document.createElement("time");
+  time.dateTime = article.date;
+  time.textContent = formatNewsDate(article.date);
+  const category = document.createElement("span");
+  category.className = "news-category";
+  category.textContent = article.category;
+  meta.append(time, category);
+  const title = document.createElement("h1");
+  title.className = "article-title";
+  title.textContent = article.title;
+  const image = document.createElement("img");
+  image.className = "article-image";
+  image.src = getSafeUrl(article.thumbnail)?.href || "assets/weiser-logo.png";
+  image.alt = article.title;
+  image.width = 1720;
+  image.height = 1080;
+  const body = document.createElement("div");
+  body.className = "article-body";
+  body.append(renderMarkdown(markdown));
+  const backLink = document.createElement("a");
+  backLink.className = "text-link article-back";
+  backLink.href = "news.html";
+  backLink.textContent = "お知らせ一覧に戻る";
+  container.append(meta, title, image, body, backLink);
+};
+
 initializeMenu();
 initializePlayerModal();
 initializeContactForm();
+initializeNewsLists();
+initializeNewsArticle();

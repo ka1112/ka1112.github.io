@@ -1,0 +1,11 @@
+[
+  {
+    "id": "article-id",
+    "title": "記事タイトル",
+    "date": "2026-01-01",
+    "category": "チーム情報",
+    "thumbnail": "assets/news/thumbnail.webp",
+    "bodyPath": "articles/article-id.md",
+    "published": false
+  }
+]
