@@ -421,14 +421,6 @@ select {
   font-weight: 500;
 }
 
-.principle {
-  margin: 32px 0 0;
-  padding-left: 18px;
-  border-left: 3px solid var(--color-gold);
-  color: var(--color-text);
-  font-size: 18px;
-}
-
 .scrim-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
