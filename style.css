@@ -466,14 +466,6 @@ select {
   color: var(--color-gold);
 }
 
-.notice {
-  margin-top: 28px;
-  padding: 20px;
-  border-left: 3px solid var(--color-gold);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
 .sponsor-content {
   max-width: 760px;
 }
