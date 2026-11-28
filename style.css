@@ -862,12 +862,12 @@ select {
   }
 
   .hero {
-    height: 62svh;
-    min-height: 420px;
+    height: calc(100svh - var(--header-height));
+    min-height: 500px;
   }
 
   .hero-image {
-    object-position: 70% center;
+    object-position: center;
   }
 
   .page-header {
