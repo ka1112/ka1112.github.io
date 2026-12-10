@@ -8,4 +8,13 @@
     "bodyPath": "articles/guppa-solo-reload-grand-final.md",
     "published": true
   }
+  {
+  "id": "guppa-transfer",
+  "title": "guppa選手がNorthstar Eliteに移籍する運びとなりました",
+  "date": "2026-12-08",
+  "category": "チーム情報",
+  "thumbnail": "assets/news/guppa-trans.webp",
+  "bodyPath": "articles/guppa-transfer.md",
+  "published": true
+}
 ]
